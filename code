@@ -1,0 +1,75 @@
+class TreeNode:
+    """A tree node."""
+
+    def __init__(self, value: object) -> None:
+        """Initialise a tree node."""
+        self.value = value
+        self.left = None
+        self.right = None
+
+
+def nearest_common_ancestor(root: TreeNode, node_1: TreeNode,
+                            node_2: TreeNode) -> TreeNode | None:
+    """Return the nearest common ancestor of node_1 and node_2.
+
+    Preconditions : ancestor, a node
+    Postconditions :
+    -ancestor is in the paths from the root to both node 1 and node 2
+    -ancestor has the shortest possible paths to both node 1 and node 2
+    """
+    if root in (None, node_1, node_2):
+        return root
+    left = nearest_common_ancestor(root.left, node_1, node_2)
+    right = nearest_common_ancestor(root.right, node_1, node_2)
+    if left is not None and right is None:
+        return left
+    if left is None and right is not None:
+        return right
+    if left is not None and right is not None:
+        return root
+    return None
+
+
+# Tests data
+A = TreeNode('A')
+B = TreeNode('B')
+C = TreeNode('C')
+D = TreeNode('D')
+E = TreeNode('E')
+F = TreeNode('F')
+G = TreeNode('G')
+H = TreeNode('H')
+J = TreeNode('J')
+K = TreeNode('K')
+A.left = B
+A.right = C
+B.left = D
+B.right = E
+C.left = F
+C.right = G
+D.left = K
+F.right = J
+
+# Tests are below
+test_table = [
+    ['B, C -> A',  A, B, C, A],
+    ['D, E -> B',  A, D, E, B],
+    ['C, F -> C',  A, C, F, C],
+    ['C, G -> C',  A, C, G, C],
+    ['B, G -> A',  A, B, G, A],
+    ['A, A -> A',  A, A, A, A],
+    ['F, F -> F',  A, F, F, F],
+    ['B, B -> B',  A, B, B, B],
+    ['E, E -> A',  A, E, E, E],
+    ['G, D -> A',  A, G, D, A],
+    ['G, F -> C',  A, G, F, C],
+    ['C, C -> None',  F, C, C, None],
+    ['D, J -> A',  A, D, J, A],
+    ['B, D -> B',  A, B, D, B]
+]
+
+for label, root, node_1, node_2, expected in test_table:
+    actual = nearest_common_ancestor(root, node_1, node_2)
+    if actual is not expected:
+        print(f'FAIL: {label}: expected {expected.value if expected else None}, '
+              f'got {actual.value if actual else None}')
